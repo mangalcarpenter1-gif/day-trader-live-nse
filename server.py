@@ -30,6 +30,72 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UA = "Mozilla/5.0 (compatible; day-trader-live/2.0; +https://github.com/Jakeschincariol/day-trader-skill)"
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
+NSE_STOCKS = []
+
+
+def load_nse_stocks():
+    global NSE_STOCKS
+    fp = os.path.join(BASE_DIR, "nse_stocks.json")
+    if os.path.exists(fp):
+        try:
+            with open(fp, "r", encoding="utf-8") as f:
+                NSE_STOCKS = json.load(f)
+        except Exception:
+            NSE_STOCKS = []
+
+
+def search_stocks(query, limit=18):
+    q = (query or "").strip().upper()
+    if not q:
+        return []
+    results = []
+    seen = set()
+
+    # 1) Search full local NSE list (all 2,663+ equities)
+    exact, starts, contains = [], [], []
+    for item in NSE_STOCKS:
+        sym = item["s"].upper()
+        base_sym = sym.replace(".NS", "")
+        name = item["n"].upper()
+        if base_sym == q or sym == q:
+            exact.append(item)
+        elif base_sym.startswith(q) or name.startswith(q):
+            starts.append(item)
+        elif q in base_sym or q in name:
+            contains.append(item)
+    for bucket in (exact, starts, contains):
+        for item in bucket:
+            if item["s"] not in seen:
+                seen.add(item["s"])
+                results.append({"symbol": item["s"], "name": item["n"], "exchange": item.get("x", "NSE")})
+            if len(results) >= limit:
+                break
+        if len(results) >= limit:
+            break
+
+    # 2) Also query live Yahoo Search for BSE / US / renamed tickers
+    try:
+        url = f"https://query2.finance.yahoo.com/v1/finance/search?q={urllib.parse.quote(query)}&quotesCount=10&newsCount=0"
+        raw = http_get(url, timeout=6)
+        quotes = json.loads(raw).get("quotes", [])
+        for x in quotes:
+            sym = str(x.get("symbol") or "").upper()
+            if not sym or sym in seen:
+                continue
+            qtype = str(x.get("quoteType") or "").upper()
+            if qtype not in ("EQUITY", "ETF", "INDEX", ""):
+                continue
+            exch = "NSE" if sym.endswith(".NS") else ("BSE" if sym.endswith(".BO") else str(x.get("exchange") or "US"))
+            name = str(x.get("shortname") or x.get("longname") or sym)
+            seen.add(sym)
+            results.append({"symbol": sym, "name": name, "exchange": exch})
+            if len(results) >= limit + 5:
+                break
+    except Exception:
+        pass
+    return results[:limit + 5]
+
+
 NIFTY_50 = [
     "ADANIENT.NS", "ADANIPORTS.NS", "APOLLOHOSP.NS", "ASIANPAINT.NS", "AXISBANK.NS",
     "BAJAJ-AUTO.NS", "BAJFINANCE.NS", "BAJAJFINSV.NS", "BEL.NS", "BHARTIARTL.NS",
@@ -187,7 +253,10 @@ def clock12(mins):
 
 def run_analysis(params):
     raw_sym = (params.get("symbol", ["GRASIM.NS"])[0] or "GRASIM.NS").strip().upper()
-    if "." not in raw_sym and params.get("market", ["IN"])[0].upper() == "IN":
+    nse_syms = {x["s"] for x in NSE_STOCKS}
+    if "." not in raw_sym and (raw_sym + ".NS") in nse_syms:
+        sym = raw_sym + ".NS"
+    elif "." not in raw_sym and params.get("market", ["IN"])[0].upper() == "IN":
         sym = raw_sym + ".NS"
     else:
         sym = raw_sym
@@ -521,6 +590,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        if parsed.path == "/api/search":
+            params = urllib.parse.parse_qs(parsed.query)
+            q = (params.get("q", [""])[0] or "").strip()
+            self.send_json({"query": q, "total_nse": len(NSE_STOCKS), "results": search_stocks(q)})
+            return
+
+        if parsed.path == "/api/nse-count":
+            self.send_json({"count": len(NSE_STOCKS)})
+            return
+
         if parsed.path == "/api/analyze":
             try:
                 params = urllib.parse.parse_qs(parsed.query)
@@ -552,6 +631,7 @@ def get_local_ip():
 
 
 if __name__ == "__main__":
+    load_nse_stocks()
     ip = get_local_ip()
     print("=" * 60)
     print("  DAY TRADER LIVE SERVER (NSE India + US Stocks)")
