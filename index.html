@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day Trader Live — NSE &amp; US (All 12 Skills)</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+    body { background: #090d16; color: #e2e8f0; margin: 0; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; }
+    .card-soft { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; }
+    .pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    input, select { background: #0b1120; border: 1px solid #334155; color: #f8fafc; border-radius: 8px; }
+    input:focus, select:focus { outline: none; border-color: #10b981; }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+  <header class="sticky top-0 z-30 bg-[#090d16]/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-extrabold text-sm">LIVE</div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Day Trader Live <span class="text-emerald-400 text-xs font-semibold ml-1">NSE + US • 12 Skills</span></h1>
+            <p class="text-[11px] text-slate-400">Real-time Yahoo Finance v8 Fetch • 10,000-Replay Time Machine • Paper-Only</p>
+          </div>
+        </div>
+        <button id="installAppBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold">Install App</button>
+        <button id="scanNiftyBtn" class="px-3.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-semibold">Live Scan Nifty 50 (49 Stocks)</button>
+      </div>
+      <form id="analyzeForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+        <input id="inSym" type="text" value="GRASIM.NS" placeholder="e.g. TCS.NS, AAPL" class="col-span-2 sm:col-span-2 px-3 py-2 font-semibold" />
+        <input id="inCap" type="number" value="100000" placeholder="Capital" class="px-2.5 py-2" title="Account Capital" />
+        <input id="inMaxLoss" type="number" value="1000" placeholder="Max Loss" class="px-2.5 py-2" title="Max Loss per Trade" />
+        <select id="inTargetR" class="px-2.5 py-2">
+          <option value="1">1R Target</option>
+          <option value="1.5">1.5R Target</option>
+          <option value="2" selected>2R Target</option>
+          <option value="3">3R Target</option>
+        </select>
+        <button type="submit" id="runBtn" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">Fetch Live &amp; Run</button>
+      </form>
+      <div class="flex flex-wrap gap-1.5 text-[11px] items-center">
+        <span class="text-slate-500">Quick NSE:</span>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="GRASIM.NS">GRASIM.NS</button>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="RELIANCE.NS">RELIANCE.NS</button>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="TCS.NS">TCS.NS</button>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="HDFCBANK.NS">HDFCBANK.NS</button>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="INFY.NS">INFY.NS</button>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="TATAMOTORS.NS">TATAMOTORS.NS</button>
+        <span class="text-slate-500 ml-2">US:</span>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="TSLA">TSLA</button>
+        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="NVDA">NVDA</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+    <div id="statusBox" class="hidden rounded-xl border px-3.5 py-2.5 text-xs"></div>
+
+    <!-- Nifty Live Scan Panel -->
+    <div id="niftyPanel" class="hidden card p-4 space-y-2.5">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="text-sm font-bold text-white">Live Nifty 50 Scan Results (`trader-scanner`)</h2>
+        <span id="niftyMeta" class="text-[11px] text-slate-400"></span>
+      </div>
+      <div id="niftyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs"></div>
+    </div>
+
+    <!-- Top Live KPIs -->
+    <div id="kpiRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div class="card p-3"><div class="text-[11px] text-slate-400">Live Price</div><div id="kPrice" class="text-lg font-bold text-white">—</div><div id="kMeta" class="text-[11px] text-slate-400">—</div></div>
+      <div class="card p-3"><div class="text-[11px] text-slate-400">Entry / Stop</div><div id="kES" class="text-base font-bold text-emerald-400">—</div><div id="kRisk" class="text-[11px] text-slate-400">—</div></div>
+      <div class="card p-3"><div class="text-[11px] text-slate-400">Target / R:R</div><div id="kTgt" class="text-base font-bold text-sky-400">—</div><div id="kFlat" class="text-[11px] text-slate-400">—</div></div>
+      <div class="card p-3"><div class="text-[11px] text-slate-400">Shares / Risk Gate</div><div id="kQty" class="text-lg font-bold text-white">—</div><div id="kVerdict" class="text-[11px] font-bold text-slate-400">—</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold text-slate-200">Live 5-Minute Intraday Chart</h3>
+          <span id="chartDate" class="text-[11px] text-slate-400"></span>
+        </div>
+        <div class="relative h-64"><canvas id="intraChart"></canvas></div>
+      </div>
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold text-slate-200">Time Machine (10,000 Replays, Seed 19)</h3>
+          <span id="tmBadge" class="pill bg-slate-800 text-slate-300">—</span>
+        </div>
+        <div class="relative h-64"><canvas id="tmChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- 12 Skill Cards -->
+    <div id="skillsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </main>
+
+  <script>
+    let intraInst = null, tmInst = null;
+    const fmt = (v, c) => (c || "₹") + Number(v || 0).toLocaleString(c === "$" ? "en-US" : "en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function showStatus(msg, type = "info") {
+      const el = document.getElementById("statusBox");
+      el.classList.remove("hidden");
+      const cls = type === "err" ? "border-rose-500/40 bg-rose-500/10 text-rose-200" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-200";
+      el.className = `rounded-xl border px-3.5 py-2.5 text-xs ${cls}`;
+      el.textContent = msg;
+    }
+
+    async function runAnalyze(symOverride) {
+      const sym = (symOverride || document.getElementById("inSym").value || "GRASIM.NS").trim().toUpperCase();
+      document.getElementById("inSym").value = sym;
+      const cap = document.getElementById("inCap").value || 100000;
+      const maxLoss = document.getElementById("inMaxLoss").value || 1000;
+      const targetR = document.getElementById("inTargetR").value || 2;
+      const mkt = sym.endsWith(".NS") || sym.endsWith(".BO") ? "IN" : (sym.includes(".") ? "IN" : "US");
+
+      showStatus(`Fetching live Yahoo Finance data & running 10,000-replay Time Machine for ${sym}...`);
+      document.getElementById("runBtn").disabled = true;
+      try {
+        const res = await fetch(`/api/analyze?symbol=${encodeURIComponent(sym)}&market=${mkt}&capital=${cap}&max_loss=${maxLoss}&target_r=${targetR}`);
+        const d = await res.json();
+        if (!res.ok || d.error) throw new Error(d.error || "Failed to fetch");
+        renderAnalysis(d);
+        showStatus(`Live analysis complete for ${d.symbol} (${d.exchange}) — data date ${d.data_date}. Paper-trading only; not financial advice.`);
+      } catch (e) {
+        showStatus(`Error: ${e.message}. Check internet connection and ticker symbol.`, "err");
+      } finally {
+        document.getElementById("runBtn").disabled = false;
+      }
+    }
+
+    function renderAnalysis(d) {
+      const c = d.currency;
+      document.getElementById("kPrice").textContent = fmt(d.last_price, c);
+      document.getElementById("kMeta").innerHTML = `${d.symbol} • <span class="${d.change_pct >= 0 ? "text-emerald-400" : "text-rose-400"}">${d.change_pct >= 0 ? "+" : ""}${d.change_pct}%</span>`;
+      document.getElementById("kES").textContent = `${fmt(d.entry.price, c)} / ${fmt(d.exit.stop, c)}`;
+      document.getElementById("kRisk").textContent = `Risk/sh: ${fmt(d.exit.risk, c)}`;
+      document.getElementById("kTgt").textContent = `${fmt(d.exit.target, c)} (${d.exit.target_r}R)`;
+      document.getElementById("kFlat").textContent = `Flat by ${d.exit.flat_by}`;
+      document.getElementById("kQty").textContent = `${d.budget.shares} sh`;
+      document.getElementById("kVerdict").innerHTML = `<span class="${d.risk.verdict === "PASS" ? "text-emerald-400" : "text-rose-400"}">${d.risk.verdict}</span> • ${fmt(d.budget.total_risk, c)} risk`;
+      document.getElementById("chartDate").textContent = `${d.intraday_date} (5m bars)`;
+
+      if (intraInst) intraInst.destroy();
+      intraInst = new Chart(document.getElementById("intraChart"), {
+        type: "line",
+        data: {
+          labels: d.intraday_series.map(x => x.time),
+          datasets: [{ label: d.symbol, data: d.intraday_series.map(x => x.close), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", fill: true, pointRadius: 0, borderWidth: 2, tension: 0.2 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }, x: { ticks: { color: "#64748b", maxTicksLimit: 8 }, grid: { display: false } } }
+        }
+      });
+
+      const tm = d.timemachine;
+      if (tm) {
+        document.getElementById("tmBadge").textContent = tm.verdict;
+        document.getElementById("tmBadge").className = `pill ${tm.avg_R > 0.15 ? "bg-emerald-500/20 text-emerald-300" : tm.avg_R < 0 ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-200"}`;
+        if (tmInst) tmInst.destroy();
+        tmInst = new Chart(document.getElementById("tmChart"), {
+          type: "bar",
+          data: {
+            labels: ["Target First", "Stop First", "Neither", "Green Close"],
+            datasets: [{ data: [tm.p_target, tm.p_stop, tm.p_neither, tm.p_green], backgroundColor: ["#10b981", "#f43f5e", "#64748b", "#38bdf8"], borderRadius: 6 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 100, ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "#1e293b" } }, x: { ticks: { color: "#cbd5e1" }, grid: { display: false } } }
+          }
+        });
+      } else {
+        document.getElementById("tmBadge").textContent = "Low session pool";
+      }
+
+      const newsHtml = d.news.length
+        ? d.news.map(n => `<div class="truncate">• <a href="${n.link}" target="_blank" class="text-sky-300 hover:underline">${n.title}</a></div>`).join("")
+        : "No recent Yahoo headlines returned.";
+
+      const cards = [
+        ["01. trader-scanner", d.scanner.setups.length ? d.scanner.setups.join(", ") : "NO HIT", `RSI: ${d.scanner.rsi ?? "—"} • MA20: ${fmt(d.scanner.ma20, c)} • Hi20: ${fmt(d.scanner.high20, c)}`],
+        ["02. trader-news", `${d.news.length} NEWS`, newsHtml],
+        ["03. trader-analyst", d.is_indian ? "MANUAL" : "SEC", d.is_indian ? "Check NSE corporate announcements / quarterly results before trading." : "Check SEC EDGAR 10-Q/10-K/8-K filings before trading."],
+        ["04. trader-pelosi", d.is_indian ? "US-ONLY" : "ACTIVE", d.is_indian ? "Congress PTR disclosures apply to US stocks only." : "US Congress STOCK Act PTR disclosure check active via Gemini skill."],
+        ["05. trader-entry", d.entry.orb_triggered ? "ORB HIT" : "WAITING", `15m OR: ${fmt(d.entry.or_low, c)} – ${fmt(d.entry.or_high, c)} • Entry: ${fmt(d.entry.price, c)} (${d.entry.time})`],
+        ["06. trader-exit", "PLANNED", `Stop (${d.exit.stop_rule}): ${fmt(d.exit.stop, c)} • Target ${d.exit.target_r}R: ${fmt(d.exit.target, c)} • Flat by ${d.exit.flat_by}`],
+        ["07. trader-timemachine", tm ? tm.verdict : "LOW DATA", tm ? `10k replays (seed ${tm.seed}, ${tm.pool_sessions} sessions${tm.low_sample_warning ? " ⚠ <20" : ""}): T=${tm.p_target}% S=${tm.p_stop}% N=${tm.p_neither}% G=${tm.p_green}% • avgR=${tm.avg_R >= 0 ? "+" : ""}${tm.avg_R}. Hist: ${tm.hist_triggered} trades (${tm.hist_target}T/${tm.hist_stop}S/${tm.hist_close}N).` : "Not enough full 5-minute sessions for replay pool."],
+        ["08. trader-budget", `${d.budget.shares} SH`, `Order Value: ${fmt(d.budget.order_val, c)} • Max Loss @ Stop: ${fmt(d.budget.total_risk, c)} • Limit by: ${d.budget.limit_by}`],
+        ["09. trader-risk", d.risk.verdict, d.risk.checks.map(x => `${x.ok ? "✅" : "❌"} ${x.label}`).join("<br/>")],
+        ["10. trader-broker", "PAPER ONLY", `<pre class="text-[10px] text-emerald-200 overflow-x-auto">${JSON.stringify(d.broker_ticket, null, 2)}</pre>`],
+        ["11. trader-alerts", "3 ALERTS", d.alerts.map(a => `• ${a.ticker} [${a.kind.toUpperCase()}] @ ${a.level}`).join("<br/>")],
+        ["12. day-trader-agent", "COMPLETE", `All 12 skills ran live on ${d.symbol}. Always confirm a fresh opening range on market open. Educational only.`]
+      ];
+      document.getElementById("skillsGrid").innerHTML = cards.map(([t, b, body]) => `
+        <div class="card p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-white">${t}</span><span class="pill bg-slate-800 text-emerald-300 border border-slate-700">${b}</span></div>
+          <div class="text-xs text-slate-300 leading-relaxed">${body}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("analyzeForm").addEventListener("submit", e => { e.preventDefault(); runAnalyze(); });
+    document.querySelectorAll(".q-btn").forEach(b => b.addEventListener("click", () => runAnalyze(b.dataset.s)));
+
+    document.getElementById("scanNiftyBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("scanNiftyBtn");
+      btn.disabled = true;
+      btn.textContent = "Scanning 49 NSE stocks...";
+      try {
+        const res = await fetch("/api/scan-nifty");
+        const data = await res.json();
+        document.getElementById("niftyPanel").classList.remove("hidden");
+        document.getElementById("niftyMeta").textContent = `Scanned ${data.scanned}/${data.total} (as of ${data.as_of}) • ${data.hits.length} setups`;
+        document.getElementById("niftyGrid").innerHTML = data.hits.length
+          ? data.hits.map(h => `
+              <button class="text-left p-2.5 rounded-lg bg-[#0b1120] border border-slate-700 hover:border-emerald-500 transition nifty-hit" data-s="${h.symbol}">
+                <div class="flex justify-between font-bold text-white"><span>${h.symbol}</span><span>₹${h.price}</span></div>
+                <div class="text-[11px] text-slate-400">RSI ${h.rsi ?? "—"} • ${h.setups.join(", ")}</div>
+              </button>`).join("")
+          : `<div class="text-slate-400 col-span-full">No Nifty 50 stocks matched today's daily rules.</div>`;
+        document.querySelectorAll(".nifty-hit").forEach(el => el.addEventListener("click", () => runAnalyze(el.dataset.s)));
+      } catch (e) {
+        showStatus("Nifty scan failed: " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Live Scan Nifty 50 (49 Stocks)";
+      }
+    });
+
+    // PWA Service Worker & Install Prompt
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+    }
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installAppBtn").classList.remove("hidden");
+    });
+    document.getElementById("installAppBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installAppBtn").classList.add("hidden");
+    });
+
+    // Initial live load
+    runAnalyze("GRASIM.NS");
+  </script>
+</body>
+</html>
