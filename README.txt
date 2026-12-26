@@ -1,25 +1,30 @@
-DAY TRADER LIVE PWA APP (NSE India + US Stocks — All 12 Skills)
-================================================================
+DAY TRADER LIVE v3 PRO — Quick Start & Render Deploy Guide
+=========================================================
+Pure Python 3.8+ standard library backend. Zero pip install, zero API keys.
 
-OPTION A — FREE 24x7 CLOUD HOSTING (Computer ON rakhne ki zaroorat nahi!)
-1. In files ko GitHub repository mein upload karein.
-2. https://render.com par free account banayein -> "New Web Service" -> GitHub repo select karein.
-   (render.yaml already included hai — Start command: `python3 server.py`).
-3. Render aapko ek permanent HTTPS link dega (e.g. https://day-trader-live-nse.onrender.com).
-4. Phone browser mein us link ko kholein:
-   - Android Chrome: "Install App" button dabayein (ya menu -> "Add to Home screen").
-   - iPhone Safari: Share icon -> "Add to Home Screen".
-   -> Ab yeh full-screen real App ki tarah phone par install ho jaayega!
+WHAT'S NEW IN v3 PRO
+- 5-min Candlestick (OHLC) chart with OR High/Low, PDH/PDL, Pivot (P), Entry, Stop & Target lines
+- Buy (Long) + Sell (Short) intraday planning
+- Auto Classic Pivot Points (R2, R1, P, S1, S2, PDH, PDL)
+- Multi-Timeframe Confluence Score (0-100) + Volume Spike Detector (VOL SURGE >= 1.8x)
+- ATR x 1.5 Dynamic Stop + Gap Risk meter (LOW / MEDIUM / HIGH)
+- Time Machine 1R vs 2R vs 3R side-by-side comparison (10,000 replays) + Historical Equity Curve
+- Sector-wise live NSE scanner (Nifty 50, Bank, IT, Auto, Pharma, FMCG, Metal, Energy)
+- Custom Watchlist + Browser Price/Time Alerts (localStorage + sound/notification)
+- Paper Trade Journal (Win/Loss/BE tracking, Win Rate, Total/Avg R, CSV Export)
+- One-Tap Share Copy (WhatsApp/Telegram summary)
+- All 2,663+ NSE stocks live autocomplete search + BSE/US live search
+- Auto-Live 30s toggle + Installable PWA (manifest.json + sw.js)
 
-OPTION B — DIRECT ANDROID .APK BANANA (FREE)
-- Render se mila hua apna HTTPS URL https://www.pwabuilder.com par paste karein.
-- "Package for Stores" -> Android APK download karein (2 minute mein ready!).
+RUN LOCALLY
+- Windows: double-click start.bat
+- Mac / Linux: ./start.sh  (or: python3 server.py)
+- Open http://localhost:8000
 
-OPTION C — COMPUTER PAR LOCAL CHALANA
-- Windows: `start.bat` double-click karein.
-- Mac/Linux: `python3 server.py` chalayein.
-- Desktop: http://localhost:8000 | Mobile (same Wi-Fi): http://<YOUR-PC-IP>:8000
+DEPLOY / UPDATE ON RENDER.COM (FREE)
+- Build Command: pip install -r requirements.txt
+- Start Command: python3 server.py
+- Upload all files from this ZIP to your GitHub repo root -> Render auto-redeploys.
 
-NOTE:
-- Zero pip install, zero API key needed (Python 3.8+ standard library only).
-- Educational & simulation tool only (not financial advice). Paper-trading default ON hai.
+DISCLAIMER
+Educational & paper-trading simulation only. Yahoo Finance free data is unofficial and may be delayed. Not financial advice.

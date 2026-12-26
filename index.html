@@ -1,315 +1,1120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Day Trader Live — NSE &amp; US (All 12 Skills)</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/icon-192.png" />
-  <meta name="theme-color" content="#10b981" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>Day Trader Live v3 PRO</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#090f1d',
+            card: '#111a2e',
+            borderc: '#1e2c4a',
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
-    body { background: #090d16; color: #e2e8f0; margin: 0; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; }
-    .card-soft { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; }
-    .pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    input, select { background: #0b1120; border: 1px solid #334155; color: #f8fafc; border-radius: 8px; }
-    input:focus, select:focus { outline: none; border-color: #10b981; }
+    body { background: #090f1d; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .glass { background: rgba(17, 26, 46, 0.92); border: 1px solid #1e2c4a; }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    .side-btn.active-buy { background: #059669; color: #fff; border-color: #10b981; }
+    .side-btn.active-sell { background: #dc2626; color: #fff; border-color: #ef4444; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+    .live-dot { animation: pulseDot 1.6s infinite; }
   </style>
 </head>
-<body class="min-h-screen pb-10">
-  <header class="sticky top-0 z-30 bg-[#090d16]/95 backdrop-blur border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-col gap-2">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-extrabold text-sm">LIVE</div>
-          <div>
-            <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Day Trader Live <span class="text-emerald-400 text-xs font-semibold ml-1">NSE + US • 12 Skills</span></h1>
-            <p class="text-[11px] text-slate-400"><span id="nseCountBadge" class="text-emerald-300 font-semibold">All 2,663+ NSE Stocks</span> • Live Yahoo Finance v8 • Paper-Only</p>
+<body class="min-h-screen pb-16">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#090f1d]/95 backdrop-blur border-b border-borderc">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-blue-600 flex items-center justify-center font-black text-white text-sm shadow">DT</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight text-white">Day Trader Live <span class="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">v3 PRO</span></h1>
+            <span id="nseBadge" class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">2,663+ NSE + US</span>
           </div>
+          <p class="text-[11px] text-slate-400">Educational &amp; Paper-Trading Only • Free Delayed Yahoo Data</p>
         </div>
-        <button id="installAppBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold">Install App</button>
-        <button id="scanNiftyBtn" class="px-3.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-semibold">Live Scan Nifty 50 (49 Stocks)</button>
       </div>
-      <form id="analyzeForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
-        <div class="relative col-span-2 sm:col-span-2">
-          <input id="inSym" type="text" autocomplete="off" value="GRASIM.NS" placeholder="Search ANY NSE/US stock (e.g. suzlon, irfc, tata)..." class="w-full px-3 py-2 font-semibold" />
-          <div id="searchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-[#0b1120] border border-slate-700 rounded-xl shadow-2xl max-h-72 overflow-y-auto divide-y divide-slate-800"></div>
-        </div>
-        <input id="inCap" type="number" value="100000" placeholder="Capital" class="px-2.5 py-2" title="Account Capital" />
-        <input id="inMaxLoss" type="number" value="1000" placeholder="Max Loss" class="px-2.5 py-2" title="Max Loss per Trade" />
-        <select id="inTargetR" class="px-2.5 py-2">
-          <option value="1">1R Target</option>
-          <option value="1.5">1.5R Target</option>
-          <option value="2" selected>2R Target</option>
-          <option value="3">3R Target</option>
-        </select>
-        <button type="submit" id="runBtn" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">Fetch Live &amp; Run</button>
-      </form>
-      <div class="flex flex-wrap gap-1.5 text-[11px] items-center">
-        <span class="text-slate-500">Quick NSE:</span>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="GRASIM.NS">GRASIM.NS</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="RELIANCE.NS">RELIANCE.NS</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="TCS.NS">TCS.NS</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="HDFCBANK.NS">HDFCBANK.NS</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="INFY.NS">INFY.NS</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="SUZLON.NS">SUZLON.NS</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="IRFC.NS">IRFC.NS</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="ETERNAL.NS">ETERNAL.NS</button>
-        <span class="text-slate-500 ml-2">US:</span>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="TSLA">TSLA</button>
-        <button class="q-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200" data-s="NVDA">NVDA</button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="autoLiveBtn" onclick="toggleAutoLive()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-borderc bg-slate-900 hover:bg-slate-800 flex items-center gap-1.5 transition">
+          <span id="autoLiveDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="autoLiveLabel">Auto-Live 30s</span>
+        </button>
+        <button onclick="copyShareSummary()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-borderc bg-slate-900 hover:bg-slate-800 text-sky-300 transition" title="Copy WhatsApp/Telegram Summary">
+          Share
+        </button>
+        <button id="installBtn" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          Install App
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
-    <div id="statusBox" class="hidden rounded-xl border px-3.5 py-2.5 text-xs"></div>
-
-    <!-- Nifty Live Scan Panel -->
-    <div id="niftyPanel" class="hidden card p-4 space-y-2.5">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <h2 class="text-sm font-bold text-white">Live Nifty 50 Scan Results (`trader-scanner`)</h2>
-        <span id="niftyMeta" class="text-[11px] text-slate-400"></span>
-      </div>
-      <div id="niftyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs"></div>
-    </div>
-
-    <!-- Top Live KPIs -->
-    <div id="kpiRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-      <div class="card p-3"><div class="text-[11px] text-slate-400">Live Price</div><div id="kPrice" class="text-lg font-bold text-white">—</div><div id="kMeta" class="text-[11px] text-slate-400">—</div></div>
-      <div class="card p-3"><div class="text-[11px] text-slate-400">Entry / Stop</div><div id="kES" class="text-base font-bold text-emerald-400">—</div><div id="kRisk" class="text-[11px] text-slate-400">—</div></div>
-      <div class="card p-3"><div class="text-[11px] text-slate-400">Target / R:R</div><div id="kTgt" class="text-base font-bold text-sky-400">—</div><div id="kFlat" class="text-[11px] text-slate-400">—</div></div>
-      <div class="card p-3"><div class="text-[11px] text-slate-400">Shares / Risk Gate</div><div id="kQty" class="text-lg font-bold text-white">—</div><div id="kVerdict" class="text-[11px] font-bold text-slate-400">—</div></div>
-    </div>
-
-    <!-- Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="card p-4">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold text-slate-200">Live 5-Minute Intraday Chart</h3>
-          <span id="chartDate" class="text-[11px] text-slate-400"></span>
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-3 space-y-3">
+    <!-- Controls Bar -->
+    <section class="glass rounded-xl p-3 space-y-2.5">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+        <!-- Search Input with Live Autocomplete -->
+        <div class="md:col-span-4 relative">
+          <label class="block text-[11px] text-slate-400 mb-1">Search Stock (2,663+ NSE, BSE, US)</label>
+          <div class="flex gap-1.5">
+            <input id="symbolInput" type="text" value="GRASIM.NS" autocomplete="off"
+              placeholder="e.g. RELIANCE, SUZLON, IRFC, TSLA..."
+              class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-borderc text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 uppercase" />
+            <button onclick="addToWatchlist()" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-amber-300 whitespace-nowrap" title="Save to Watchlist">
+              + Watch
+            </button>
+          </div>
+          <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-slate-950 border border-blue-500/50 rounded-lg shadow-2xl z-50"></div>
         </div>
-        <div class="relative h-64"><canvas id="intraChart"></canvas></div>
-      </div>
-      <div class="card p-4">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold text-slate-200">Time Machine (10,000 Replays, Seed 19)</h3>
-          <span id="tmBadge" class="pill bg-slate-800 text-slate-300">—</span>
-        </div>
-        <div class="relative h-64"><canvas id="tmChart"></canvas></div>
-      </div>
-    </div>
 
-    <!-- 12 Skill Cards -->
-    <div id="skillsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <!-- Side Toggle -->
+        <div class="md:col-span-2">
+          <label class="block text-[11px] text-slate-400 mb-1">Direction</label>
+          <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-borderc">
+            <button id="btnBuy" onclick="setSide('buy')" class="side-btn active-buy py-1 rounded text-xs font-bold border border-transparent transition">BUY</button>
+            <button id="btnSell" onclick="setSide('sell')" class="side-btn py-1 rounded text-xs font-bold text-slate-400 border border-transparent transition">SELL</button>
+          </div>
+        </div>
+
+        <!-- Capital & Max Loss -->
+        <div class="grid grid-cols-2 gap-2 md:col-span-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Capital</label>
+            <input id="capitalInput" type="number" value="100000" min="100"
+              class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-borderc text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Max Loss</label>
+            <input id="maxLossInput" type="number" value="1000" min="1"
+              class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-borderc text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Stop Rule & Target R -->
+        <div class="grid grid-cols-2 gap-2 md:col-span-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Stop Rule</label>
+            <select id="stopRuleInput" class="w-full px-2 py-2 rounded-lg bg-slate-950 border border-borderc text-xs text-white focus:outline-none focus:border-blue-500">
+              <option value="or_mid">OR Midpoint</option>
+              <option value="or_outer">OR Low / High</option>
+              <option value="atr_1.5">ATR × 1.5 Dynamic</option>
+              <option value="pct_1">1% Fixed Stop</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Target R</label>
+            <select id="targetRInput" class="w-full px-2 py-2 rounded-lg bg-slate-950 border border-borderc text-xs text-white focus:outline-none focus:border-blue-500">
+              <option value="1">1R</option>
+              <option value="1.5">1.5R</option>
+              <option value="2" selected>2R</option>
+              <option value="3">3R</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-borderc/60">
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400" id="quickChips">
+          <span>Quick:</span>
+          <button onclick="quickAnalyze('GRASIM.NS')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">GRASIM</button>
+          <button onclick="quickAnalyze('RELIANCE.NS')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">RELIANCE</button>
+          <button onclick="quickAnalyze('HDFCBANK.NS')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">HDFCBANK</button>
+          <button onclick="quickAnalyze('SUZLON.NS')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">SUZLON</button>
+          <button onclick="quickAnalyze('IRFC.NS')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">IRFC</button>
+          <button onclick="quickAnalyze('TSLA')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">TSLA</button>
+          <button onclick="quickAnalyze('NVDA')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">NVDA</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="statusText" class="text-[11px] text-slate-400">Ready</span>
+          <button id="analyzeBtn" onclick="analyze()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow transition">
+            Run Full Analysis
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error banner -->
+    <div id="errorBanner" class="hidden rounded-xl border border-red-500/40 bg-red-950/50 px-4 py-2.5 text-sm text-red-200"></div>
+
+    <!-- Top KPI Cards -->
+    <section id="kpiSection" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+      <div class="glass rounded-xl p-3">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span id="kpiSymbol">--</span>
+          <span id="kpiDate" class="text-[10px]">--</span>
+        </div>
+        <div id="kpiPrice" class="text-xl sm:text-2xl font-bold text-white mt-0.5">--</div>
+        <div id="kpiChg" class="text-xs font-medium mt-0.5 text-slate-400">--</div>
+      </div>
+
+      <div class="glass rounded-xl p-3">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span>Confluence</span>
+          <span id="volBadge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">VOL SURGE</span>
+        </div>
+        <div class="flex items-baseline gap-1.5 mt-0.5">
+          <span id="kpiConfScore" class="text-xl sm:text-2xl font-bold text-white">--</span>
+          <span class="text-xs text-slate-400">/100</span>
+        </div>
+        <div id="kpiConfLabel" class="text-[11px] font-semibold mt-0.5 text-slate-400">--</div>
+      </div>
+
+      <div class="glass rounded-xl p-3">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span>Entry / Stop</span>
+          <span id="gapBadge" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div id="kpiEntry" class="text-base sm:text-lg font-bold text-white mt-0.5">--</div>
+        <div id="kpiStop" class="text-xs text-rose-400 mt-0.5">Stop: --</div>
+      </div>
+
+      <div class="glass rounded-xl p-3">
+        <div class="text-[11px] text-slate-400 flex justify-between">
+          <span id="kpiTargetLabel">Target</span>
+          <span id="kpiFlatBy">--</span>
+        </div>
+        <div id="kpiTarget" class="text-base sm:text-lg font-bold text-emerald-400 mt-0.5">--</div>
+        <div id="kpiRiskPerShare" class="text-xs text-slate-400 mt-0.5">Risk/sh: --</div>
+      </div>
+
+      <div class="glass rounded-xl p-3 col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span>Size &amp; Risk</span>
+          <span id="riskBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div id="kpiShares" class="text-lg sm:text-xl font-bold text-white mt-0.5">-- sh</div>
+        <div id="kpiTotalRisk" class="text-xs text-slate-400 mt-0.5">Risk: --</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <button onclick="switchTab('chart')" data-tab="chart" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderc bg-slate-900 whitespace-nowrap transition">Chart &amp; Plan</button>
+      <button onclick="switchTab('tm')" data-tab="tm" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderc bg-slate-900 text-slate-300 whitespace-nowrap transition">Time Machine (1R–3R)</button>
+      <button onclick="switchTab('sector')" data-tab="sector" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderc bg-slate-900 text-slate-300 whitespace-nowrap transition">Sector Scanner</button>
+      <button onclick="switchTab('watch')" data-tab="watch" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderc bg-slate-900 text-slate-300 whitespace-nowrap transition">Watchlist &amp; Alerts</button>
+      <button onclick="switchTab('journal')" data-tab="journal" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderc bg-slate-900 text-slate-300 whitespace-nowrap transition">Paper Journal</button>
+      <button onclick="switchTab('skills')" data-tab="skills" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-borderc bg-slate-900 text-slate-300 whitespace-nowrap transition">12 Skills</button>
+    </nav>
+
+    <!-- TAB 1: CHART & PLAN -->
+    <section id="tab-chart" class="tab-panel space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <!-- Candlestick OHLC Canvas -->
+        <div class="glass rounded-xl p-3 lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">5-Minute Candlestick Chart (OHLC)</h2>
+              <p class="text-[11px] text-slate-400" id="chartSub">OR High/Low • PDH/PDL • Pivot (P) • Entry / Stop / Target</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[10px]">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Target</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">Entry</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300">Stop</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">OR H/L</span>
+              <span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300">Pivot / PDH-L</span>
+            </div>
+          </div>
+          <div class="w-full h-[320px] sm:h-[360px] relative">
+            <canvas id="candleCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- Right column: Pivots + Confluence + Setups -->
+        <div class="space-y-3">
+          <div class="glass rounded-xl p-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Classic Pivot Points &amp; PDH/PDL</h3>
+            <div class="grid grid-cols-2 gap-1.5 text-xs" id="pivotsGrid">
+              <div class="text-slate-400">Waiting for analysis...</div>
+            </div>
+          </div>
+
+          <div class="glass rounded-xl p-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Confluence Breakdown</h3>
+            <div id="confluenceReasons" class="space-y-1 text-xs text-slate-300"></div>
+            <div class="mt-2 pt-2 border-t border-borderc/70 text-[11px] text-slate-400 flex flex-wrap gap-x-3 gap-y-1" id="techMetrics"></div>
+          </div>
+
+          <div class="glass rounded-xl p-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Risk Guardrails</h3>
+            <div id="riskChecks" class="space-y-1 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Broker Ticket & News -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="glass rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">Paper Bracket Order Ticket</h3>
+            <button onclick="logPaperTrade()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              + Log Paper Trade
+            </button>
+          </div>
+          <pre id="brokerJson" class="bg-slate-950 border border-borderc rounded-lg p-2.5 text-[11px] text-emerald-300 overflow-x-auto max-h-56"></pre>
+        </div>
+
+        <div class="glass rounded-xl p-3">
+          <h3 class="text-sm font-bold text-white mb-2">Live Headlines</h3>
+          <div id="newsList" class="space-y-2 max-h-56 overflow-y-auto text-xs text-slate-300">
+            <div class="text-slate-500">Run analysis to load headlines.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TIME MACHINE -->
+    <section id="tab-tm" class="tab-panel hidden space-y-3">
+      <div id="tmWarning" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/40 px-3.5 py-2 text-xs text-amber-200"></div>
+
+      <div class="glass rounded-xl p-3">
+        <h2 class="text-sm font-bold text-white mb-2">Time Machine Comparison: 1R vs 2R vs 3R (10,000 Replays)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="text-slate-400 border-b border-borderc">
+                <th class="py-2 pr-3">Target</th>
+                <th class="py-2 pr-3">Target %</th>
+                <th class="py-2 pr-3">Stop %</th>
+                <th class="py-2 pr-3">Neither %</th>
+                <th class="py-2 pr-3">Green %</th>
+                <th class="py-2 pr-3">Avg R</th>
+                <th class="py-2 pr-3">Hist Trades</th>
+                <th class="py-2 pr-3">Hist Cum R</th>
+                <th class="py-2">Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="tmCompareBody" class="divide-y divide-borderc/60">
+              <tr><td colspan="9" class="py-3 text-slate-500">Run analysis to compute 1R / 2R / 3R odds.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="glass rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Monte Carlo Outcome Odds (1R vs 2R vs 3R)</h3>
+          <div class="h-64"><canvas id="tmBarChart"></canvas></div>
+        </div>
+        <div class="glass rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Historical Equity Curve (Cumulative R)</h3>
+          <div class="h-64"><canvas id="equityChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SECTOR SCANNER -->
+    <section id="tab-sector" class="tab-panel hidden space-y-3">
+      <div class="glass rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs text-slate-300 font-semibold">Sector:</label>
+          <select id="sectorSelect" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-borderc text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="nifty50">Nifty 50 (49 stocks)</option>
+            <option value="bank">Bank Nifty</option>
+            <option value="it">IT Sector</option>
+            <option value="auto">Auto Sector</option>
+            <option value="pharma">Pharma Sector</option>
+            <option value="fmcg">FMCG Sector</option>
+            <option value="metal">Metal Sector</option>
+            <option value="energy">Energy / Power</option>
+          </select>
+          <button id="scanBtn" onclick="scanSector()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+            Scan Live
+          </button>
+        </div>
+        <span id="scanMeta" class="text-[11px] text-slate-400">Pick a sector &amp; scan live setups + volume surges</span>
+      </div>
+
+      <div id="sectorResults" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div class="glass rounded-xl p-4 text-xs text-slate-400 col-span-full">Click "Scan Live" to find breakouts, MA20 reclaims, oversold bounces &amp; VOL SURGE stocks.</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WATCHLIST & ALERTS -->
+    <section id="tab-watch" class="tab-panel hidden space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="glass rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-white">My Custom Watchlist</h3>
+            <button onclick="addToWatchlist()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-amber-300">+ Add Current</button>
+          </div>
+          <div id="watchlistItems" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="glass rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-bold text-white">Browser Price &amp; Time Alerts</h3>
+            <div class="flex gap-1.5">
+              <button onclick="requestNotifPermission()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300">Enable Notify</button>
+              <button onclick="playBeep()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300">Test Sound</button>
+              <button onclick="addPlanAlerts()" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-[11px] text-white font-semibold">+ Add 3 Plan Alerts</button>
+            </div>
+          </div>
+          <div id="alertsList" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PAPER JOURNAL -->
+    <section id="tab-journal" class="tab-panel hidden space-y-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="glass rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Logged Trades</div>
+          <div id="jTotal" class="text-xl font-bold text-white">0</div>
+        </div>
+        <div class="glass rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Win Rate</div>
+          <div id="jWinRate" class="text-xl font-bold text-emerald-400">0%</div>
+        </div>
+        <div class="glass rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Total R / Avg R</div>
+          <div id="jTotalR" class="text-xl font-bold text-sky-300">0R / 0R</div>
+        </div>
+        <div class="glass rounded-xl p-3">
+          <div class="text-[11px] text-slate-400">Today's Logged Risk</div>
+          <div id="jDailyRisk" class="text-xl font-bold text-amber-300">0</div>
+        </div>
+      </div>
+
+      <div class="glass rounded-xl p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-bold text-white">Paper Trade Journal (Saved Locally)</h3>
+          <div class="flex gap-2">
+            <button onclick="exportJournalCSV()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Export CSV</button>
+            <button onclick="clearJournal()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-red-900/60 text-xs text-slate-300">Clear All</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="text-slate-400 border-b border-borderc">
+                <th class="py-2 pr-2">Date</th>
+                <th class="py-2 pr-2">Stock</th>
+                <th class="py-2 pr-2">Side</th>
+                <th class="py-2 pr-2">Qty</th>
+                <th class="py-2 pr-2">Entry / SL / TP</th>
+                <th class="py-2 pr-2">Risk</th>
+                <th class="py-2 pr-2">Status</th>
+                <th class="py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="journalBody" class="divide-y divide-borderc/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 12 SKILLS -->
+    <section id="tab-skills" class="tab-panel hidden">
+      <div id="skillsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+    </section>
   </main>
 
   <script>
-    let intraInst = null, tmInst = null;
-    const fmt = (v, c) => (c || "₹") + Number(v || 0).toLocaleString(c === "$" ? "en-US" : "en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let currentSide = 'buy';
+    let lastData = null;
+    let autoLiveTimer = null;
+    let autoLiveOn = false;
+    let deferredPrompt = null;
+    let tmBarChart = null;
+    let equityChart = null;
+    let searchTimer = null;
 
-    function showStatus(msg, type = "info") {
-      const el = document.getElementById("statusBox");
-      el.classList.remove("hidden");
-      const cls = type === "err" ? "border-rose-500/40 bg-rose-500/10 text-rose-200" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-200";
-      el.className = `rounded-xl border px-3.5 py-2.5 text-xs ${cls}`;
-      el.textContent = msg;
+    const LS_WATCH = 'dt_v3_watchlist';
+    const LS_ALERTS = 'dt_v3_alerts';
+    const LS_JOURNAL = 'dt_v3_journal';
+
+    const DEFAULT_WATCH = ['GRASIM.NS', 'RELIANCE.NS', 'HDFCBANK.NS', 'SUZLON.NS', 'TSLA'];
+
+    function getLS(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function setLS(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
     }
 
-    async function runAnalyze(symOverride) {
-      const sym = (symOverride || document.getElementById("inSym").value || "GRASIM.NS").trim().toUpperCase();
-      document.getElementById("inSym").value = sym;
-      const cap = document.getElementById("inCap").value || 100000;
-      const maxLoss = document.getElementById("inMaxLoss").value || 1000;
-      const targetR = document.getElementById("inTargetR").value || 2;
-      const mkt = sym.endsWith(".NS") || sym.endsWith(".BO") ? "IN" : (sym.includes(".") ? "IN" : "US");
-
-      showStatus(`Fetching live Yahoo Finance data & running 10,000-replay Time Machine for ${sym}...`);
-      document.getElementById("runBtn").disabled = true;
+    function playBeep() {
       try {
-        const res = await fetch(`/api/analyze?symbol=${encodeURIComponent(sym)}&market=${mkt}&capital=${cap}&max_loss=${maxLoss}&target_r=${targetR}`);
-        const d = await res.json();
-        if (!res.ok || d.error) throw new Error(d.error || "Failed to fetch");
-        renderAnalysis(d);
-        showStatus(`Live analysis complete for ${d.symbol} (${d.exchange}) — data date ${d.data_date}. Paper-trading only; not financial advice.`);
-      } catch (e) {
-        showStatus(`Error: ${e.message}. Check internet connection and ticker symbol.`, "err");
-      } finally {
-        document.getElementById("runBtn").disabled = false;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.12, ctx.currentTime);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.18);
+      } catch {}
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) return alert('Browser notifications not supported.');
+      Notification.requestPermission().then(p => alert('Notification permission: ' + p));
+    }
+
+    function notifyUser(title, body) {
+      playBeep();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
       }
     }
 
-    function renderAnalysis(d) {
-      const c = d.currency;
-      document.getElementById("kPrice").textContent = fmt(d.last_price, c);
-      document.getElementById("kMeta").innerHTML = `${d.symbol} • <span class="${d.change_pct >= 0 ? "text-emerald-400" : "text-rose-400"}">${d.change_pct >= 0 ? "+" : ""}${d.change_pct}%</span>`;
-      document.getElementById("kES").textContent = `${fmt(d.entry.price, c)} / ${fmt(d.exit.stop, c)}`;
-      document.getElementById("kRisk").textContent = `Risk/sh: ${fmt(d.exit.risk, c)}`;
-      document.getElementById("kTgt").textContent = `${fmt(d.exit.target, c)} (${d.exit.target_r}R)`;
-      document.getElementById("kFlat").textContent = `Flat by ${d.exit.flat_by}`;
-      document.getElementById("kQty").textContent = `${d.budget.shares} sh`;
-      document.getElementById("kVerdict").innerHTML = `<span class="${d.risk.verdict === "PASS" ? "text-emerald-400" : "text-rose-400"}">${d.risk.verdict}</span> • ${fmt(d.budget.total_risk, c)} risk`;
-      document.getElementById("chartDate").textContent = `${d.intraday_date} (5m bars)`;
+    function setSide(side) {
+      currentSide = side;
+      const buyBtn = document.getElementById('btnBuy');
+      const sellBtn = document.getElementById('btnSell');
+      buyBtn.className = 'side-btn py-1 rounded text-xs font-bold border border-transparent transition ' + (side === 'buy' ? 'active-buy' : 'text-slate-400');
+      sellBtn.className = 'side-btn py-1 rounded text-xs font-bold border border-transparent transition ' + (side === 'sell' ? 'active-sell' : 'text-slate-400');
+    }
 
-      if (intraInst) intraInst.destroy();
-      intraInst = new Chart(document.getElementById("intraChart"), {
-        type: "line",
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === name);
+        b.classList.toggle('text-slate-300', b.dataset.tab !== name);
+      });
+      if (name === 'chart' && lastData) setTimeout(() => drawCandles(lastData), 30);
+    }
+
+    function toggleAutoLive() {
+      autoLiveOn = !autoLiveOn;
+      const dot = document.getElementById('autoLiveDot');
+      const lbl = document.getElementById('autoLiveLabel');
+      if (autoLiveOn) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+        lbl.textContent = 'LIVE 30s ON';
+        autoLiveTimer = setInterval(() => analyze(true), 30000);
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        lbl.textContent = 'Auto-Live 30s';
+        clearInterval(autoLiveTimer);
+      }
+    }
+
+    function quickAnalyze(sym) {
+      document.getElementById('symbolInput').value = sym;
+      analyze();
+    }
+
+    // Search autocomplete
+    const symInput = document.getElementById('symbolInput');
+    const dropdown = document.getElementById('searchDropdown');
+    symInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      const q = symInput.value.trim();
+      if (q.length < 1) { dropdown.classList.add('hidden'); return; }
+      searchTimer = setTimeout(async () => {
+        try {
+          const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+          const data = await res.json();
+          const items = data.results || [];
+          if (!items.length) { dropdown.classList.add('hidden'); return; }
+          dropdown.innerHTML = items.map(x => `
+            <button type="button" onclick="pickSymbol('${x.symbol.replace(/'/g, '')}')"
+              class="w-full text-left px-3 py-2 hover:bg-slate-800 border-b border-slate-800/70 flex justify-between items-center gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${x.symbol}</div>
+                <div class="text-[11px] text-slate-400 truncate">${x.name}</div>
+              </div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 shrink-0">${x.exchange}</span>
+            </button>
+          `).join('');
+          dropdown.classList.remove('hidden');
+        } catch {}
+      }, 220);
+    });
+    document.addEventListener('click', (e) => {
+      if (!symInput.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden');
+    });
+    function pickSymbol(sym) {
+      symInput.value = sym;
+      dropdown.classList.add('hidden');
+      analyze();
+    }
+    symInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { dropdown.classList.add('hidden'); analyze(); }
+    });
+
+    // Main analyze call
+    async function analyze(silent = false) {
+      const sym = symInput.value.trim().toUpperCase() || 'GRASIM.NS';
+      const capital = document.getElementById('capitalInput').value || 100000;
+      const maxLoss = document.getElementById('maxLossInput').value || 1000;
+      const stopRule = document.getElementById('stopRuleInput').value;
+      const targetR = document.getElementById('targetRInput').value;
+
+      const btn = document.getElementById('analyzeBtn');
+      const status = document.getElementById('statusText');
+      const errEl = document.getElementById('errorBanner');
+      errEl.classList.add('hidden');
+      if (!silent) { btn.disabled = true; btn.textContent = 'Analyzing...'; }
+      status.textContent = 'Fetching live data...';
+
+      try {
+        const url = `/api/analyze?symbol=${encodeURIComponent(sym)}&side=${currentSide}&capital=${capital}&max_loss=${maxLoss}&stop_rule=${stopRule}&target_r=${targetR}`;
+        const r = await fetch(url);
+        const data = await r.json();
+        if (!r.ok || data.error) throw new Error(data.error || 'Analysis failed');
+        lastData = data;
+        symInput.value = data.symbol;
+        renderAll(data);
+        checkAlerts(data);
+        status.textContent = `Updated ${new Date().toLocaleTimeString()} • Session: ${data.data_date}`;
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
+        status.textContent = 'Error';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Full Analysis';
+      }
+    }
+
+    function fmt(curr, n) {
+      if (n === null || n === undefined || isNaN(n)) return '--';
+      return curr + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderAll(d) {
+      const c = d.currency;
+      document.getElementById('kpiSymbol').textContent = `${d.symbol} • ${d.side.toUpperCase()}`;
+      document.getElementById('kpiDate').textContent = d.data_date;
+      document.getElementById('kpiPrice').textContent = fmt(c, d.last_price);
+      const chgEl = document.getElementById('kpiChg');
+      chgEl.textContent = `${d.change_pct >= 0 ? '+' : ''}${d.change_pct}% vs prev`;
+      chgEl.className = 'text-xs font-semibold mt-0.5 ' + (d.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+
+      const cf = d.confluence;
+      document.getElementById('kpiConfScore').textContent = cf.score;
+      const cfLbl = document.getElementById('kpiConfLabel');
+      cfLbl.textContent = `${cf.label} • Vol ${d.scanner.vol_ratio}x`;
+      cfLbl.className = 'text-[11px] font-semibold mt-0.5 ' + (cf.score >= 75 ? 'text-emerald-400' : cf.score >= 55 ? 'text-amber-300' : 'text-rose-400');
+      document.getElementById('volBadge').classList.toggle('hidden', !d.scanner.vol_surge);
+
+      document.getElementById('kpiEntry').textContent = `Entry ${fmt(c, d.entry.price)}`;
+      document.getElementById('kpiStop').textContent = `Stop ${fmt(c, d.exit.stop)} (${d.exit.stop_rule})`;
+      const gBadge = document.getElementById('gapBadge');
+      gBadge.textContent = `GAP: ${d.exit.gap_risk}`;
+      gBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold ' +
+        (d.exit.gap_risk === 'HIGH' ? 'bg-rose-500/20 text-rose-300' : d.exit.gap_risk === 'MEDIUM' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300');
+
+      document.getElementById('kpiTargetLabel').textContent = `Target (${d.exit.target_r}R)`;
+      document.getElementById('kpiFlatBy').textContent = d.exit.flat_by;
+      document.getElementById('kpiTarget').textContent = fmt(c, d.exit.target);
+      document.getElementById('kpiRiskPerShare').textContent = `Risk/sh: ${fmt(c, d.exit.risk)} • ATR ${d.exit.atr}`;
+
+      document.getElementById('kpiShares').textContent = `${d.budget.shares} sh`;
+      document.getElementById('kpiTotalRisk').textContent = `Risk ${fmt(c, d.budget.total_risk)} (${d.budget.limit_by})`;
+      const rb = document.getElementById('riskBadge');
+      rb.textContent = d.risk.verdict;
+      rb.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold ' + (d.risk.verdict === 'PASS' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
+
+      // Pivots
+      const pv = d.pivots;
+      document.getElementById('pivotsGrid').innerHTML = pv ? [
+        ['R2', fmt(c, pv.r2), 'text-rose-300'], ['PDH', fmt(c, pv.pdh), 'text-purple-300'],
+        ['R1', fmt(c, pv.r1), 'text-rose-300'], ['PDL', fmt(c, pv.pdl), 'text-purple-300'],
+        ['Pivot P', fmt(c, pv.p), 'text-amber-300'], ['PDC', fmt(c, pv.pdc), 'text-slate-200'],
+        ['S1', fmt(c, pv.s1), 'text-emerald-300'], ['S2', fmt(c, pv.s2), 'text-emerald-300'],
+      ].map(([k, v, cls]) => `<div class="flex justify-between bg-slate-950/70 rounded px-2 py-1 border border-borderc/60"><span class="text-slate-400">${k}</span><span class="font-semibold ${cls}">${v}</span></div>`).join('') : '<div class="text-slate-500">N/A</div>';
+
+      // Confluence
+      document.getElementById('confluenceReasons').innerHTML = (cf.reasons && cf.reasons.length)
+        ? cf.reasons.map(r => `<div class="flex items-center gap-1.5"><span class="text-emerald-400">✓</span><span>${r}</span></div>`).join('')
+        : '<div class="text-slate-400">No strong alignment signals yet.</div>';
+      document.getElementById('techMetrics').innerHTML = `
+        <span>RSI: <b class="text-white">${d.scanner.rsi ?? '--'}</b></span>
+        <span>MA20: <b class="text-white">${d.scanner.ma20 ?? '--'}</b></span>
+        <span>MA50: <b class="text-white">${d.scanner.ma50 ?? '--'}</b></span>
+        <span>Setups: <b class="text-sky-300">${d.scanner.setups.length ? d.scanner.setups.join(', ') : 'none'}</b></span>
+      `;
+
+      // Risk checks
+      document.getElementById('riskChecks').innerHTML = d.risk.checks.map(ch =>
+        `<div class="flex items-center justify-between"><span class="text-slate-300">${ch.label}</span><span class="font-bold ${ch.ok ? 'text-emerald-400' : 'text-rose-400'}">${ch.ok ? 'PASS' : 'FAIL'}</span></div>`
+      ).join('');
+
+      // Broker JSON
+      document.getElementById('brokerJson').textContent = JSON.stringify(d.broker_ticket, null, 2);
+
+      // News
+      document.getElementById('newsList').innerHTML = d.news.length
+        ? d.news.map(n => `<a href="${n.link}" target="_blank" rel="noopener" class="block p-2 rounded-lg bg-slate-950/70 border border-borderc/60 hover:border-blue-500/50 transition"><div class="text-slate-100 font-medium leading-snug">${n.title}</div><div class="text-[10px] text-slate-500 mt-0.5">${n.pubDate}</div></a>`).join('')
+        : '<div class="text-slate-500">No recent Yahoo headlines returned for this ticker.</div>';
+
+      // Draw candlestick
+      drawCandles(d);
+
+      // Render Time Machine
+      renderTimeMachine(d);
+
+      // Render 12 skills
+      renderSkills(d);
+    }
+
+    function drawCandles(d) {
+      const canvas = document.getElementById('candleCanvas');
+      if (!canvas || !d.candles || !d.candles.length) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, rect.width * dpr);
+      canvas.height = Math.max(240, rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 8, padR = 66, padT = 14, padB = 22;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const bars = d.candles;
+
+      let minP = Math.min(...bars.map(b => b.l), d.exit.stop, d.exit.target, d.entry.or_low);
+      let maxP = Math.max(...bars.map(b => b.h), d.exit.stop, d.exit.target, d.entry.or_high);
+      if (d.pivots) {
+        if (d.pivots.pdl >= minP * 0.985 && d.pivots.pdl <= maxP * 1.015) minP = Math.min(minP, d.pivots.pdl);
+        if (d.pivots.pdh >= minP * 0.985 && d.pivots.pdh <= maxP * 1.015) maxP = Math.max(maxP, d.pivots.pdh);
+      }
+      const span = (maxP - minP) || 1;
+      minP -= span * 0.04; maxP += span * 0.04;
+      const yOf = p => padT + (maxP - p) / (maxP - minP) * ch;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      for (let i = 0; i <= 4; i++) {
+        const val = minP + (maxP - minP) * i / 4;
+        const y = yOf(val);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillText(val.toFixed(1), W - padR + 5, y + 3);
+      }
+
+      // Horizontal levels
+      const levels = [
+        [d.exit.target, '#10b981', 'TP', [4, 3]],
+        [d.entry.price, '#38bdf8', 'ENT', []],
+        [d.exit.stop, '#f43f5e', 'SL', [4, 3]],
+        [d.entry.or_high, '#f59e0b', 'ORH', [2, 3]],
+        [d.entry.or_low, '#f59e0b', 'ORL', [2, 3]],
+      ];
+      if (d.pivots) {
+        if (d.pivots.p >= minP && d.pivots.p <= maxP) levels.push([d.pivots.p, '#a855f7', 'P', [5, 4]]);
+        if (d.pivots.pdh >= minP && d.pivots.pdh <= maxP) levels.push([d.pivots.pdh, '#c084fc', 'PDH', [2, 4]]);
+        if (d.pivots.pdl >= minP && d.pivots.pdl <= maxP) levels.push([d.pivots.pdl, '#c084fc', 'PDL', [2, 4]]);
+      }
+
+      levels.forEach(([val, col, tag, dash]) => {
+        const y = yOf(val);
+        if (y < padT || y > H - padB) return;
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.setLineDash(dash);
+        ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.fillText(`${tag} ${val.toFixed(1)}`, padL + 3, y - 3);
+        ctx.restore();
+      });
+
+      // Candles
+      const step = cw / bars.length;
+      const bodyW = Math.max(1.5, step * 0.62);
+      bars.forEach((b, i) => {
+        const x = padL + i * step + step / 2;
+        const bull = b.c >= b.o;
+        const col = bull ? '#10b981' : '#ef4444';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, yOf(b.h)); ctx.lineTo(x, yOf(b.l)); ctx.stroke();
+        const top = yOf(Math.max(b.o, b.c));
+        const bot = yOf(Math.min(b.o, b.c));
+        ctx.fillStyle = col;
+        ctx.fillRect(x - bodyW / 2, top, bodyW, Math.max(1.5, bot - top));
+      });
+
+      // X-axis time labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      const marks = [0, Math.floor(bars.length / 2), bars.length - 1];
+      marks.forEach(idx => {
+        if (!bars[idx]) return;
+        const x = padL + idx * step;
+        ctx.fillText(bars[idx].time, Math.min(W - padR - 30, Math.max(padL, x)), H - 6);
+      });
+    }
+
+    function renderTimeMachine(d) {
+      const warn = document.getElementById('tmWarning');
+      const cmp = d.tm_compare || [];
+      const body = document.getElementById('tmCompareBody');
+      if (!cmp.length) {
+        warn.textContent = 'Not enough full 5-minute past sessions returned to run 10,000-replay Time Machine for this ticker.';
+        warn.classList.remove('hidden');
+        body.innerHTML = '<tr><td colspan="9" class="py-3 text-slate-500">Insufficient intraday history.</td></tr>';
+        return;
+      }
+      if (cmp[0].low_sample_warning) {
+        warn.textContent = `Heads up: Yahoo Finance returned ${cmp[0].pool_sessions} full 5-minute sessions (<20 recommended). Treat these odds as directional simulation, not a guarantee.`;
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+
+      body.innerHTML = cmp.map(x => `
+        <tr class="hover:bg-slate-900/60">
+          <td class="py-2 pr-3 font-bold text-white">${x.target_r}R (${d.currency}${x.target_price.toFixed(2)})</td>
+          <td class="py-2 pr-3 text-emerald-400 font-semibold">${x.p_target}%</td>
+          <td class="py-2 pr-3 text-rose-400 font-semibold">${x.p_stop}%</td>
+          <td class="py-2 pr-3 text-slate-300">${x.p_neither}%</td>
+          <td class="py-2 pr-3 text-sky-300">${x.p_green}%</td>
+          <td class="py-2 pr-3 font-semibold ${x.avg_R >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${x.avg_R >= 0 ? '+' : ''}${x.avg_R}R</td>
+          <td class="py-2 pr-3 text-slate-300">${x.hist_triggered} (${x.hist_target}W/${x.hist_stop}L)</td>
+          <td class="py-2 pr-3 font-semibold ${x.hist_cum_R >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${x.hist_cum_R >= 0 ? '+' : ''}${x.hist_cum_R}R</td>
+          <td class="py-2 text-slate-200">${x.verdict}</td>
+        </tr>
+      `).join('');
+
+      // Bar chart
+      if (tmBarChart) tmBarChart.destroy();
+      tmBarChart = new Chart(document.getElementById('tmBarChart'), {
+        type: 'bar',
         data: {
-          labels: d.intraday_series.map(x => x.time),
-          datasets: [{ label: d.symbol, data: d.intraday_series.map(x => x.close), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", fill: true, pointRadius: 0, borderWidth: 2, tension: 0.2 }]
+          labels: cmp.map(x => x.target_r + 'R'),
+          datasets: [
+            { label: 'Target %', data: cmp.map(x => x.p_target), backgroundColor: '#10b981' },
+            { label: 'Stop %', data: cmp.map(x => x.p_stop), backgroundColor: '#ef4444' },
+            { label: 'Neither %', data: cmp.map(x => x.p_neither), backgroundColor: '#64748b' },
+            { label: 'Green %', data: cmp.map(x => x.p_green), backgroundColor: '#38bdf8' },
+          ]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }, x: { ticks: { color: "#64748b", maxTicksLimit: 8 }, grid: { display: false } } }
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.08)' }, max: 100 }
+          }
         }
       });
 
-      const tm = d.timemachine;
-      if (tm) {
-        document.getElementById("tmBadge").textContent = tm.verdict;
-        document.getElementById("tmBadge").className = `pill ${tm.avg_R > 0.15 ? "bg-emerald-500/20 text-emerald-300" : tm.avg_R < 0 ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-200"}`;
-        if (tmInst) tmInst.destroy();
-        tmInst = new Chart(document.getElementById("tmChart"), {
-          type: "bar",
-          data: {
-            labels: ["Target First", "Stop First", "Neither", "Green Close"],
-            datasets: [{ data: [tm.p_target, tm.p_stop, tm.p_neither, tm.p_green], backgroundColor: ["#10b981", "#f43f5e", "#64748b", "#38bdf8"], borderRadius: 6 }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, max: 100, ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "#1e293b" } }, x: { ticks: { color: "#cbd5e1" }, grid: { display: false } } }
+      // Equity curve
+      const activeTm = d.timemachine || cmp[0];
+      const eq = activeTm.equity_curve || [0];
+      if (equityChart) equityChart.destroy();
+      equityChart = new Chart(document.getElementById('equityChart'), {
+        type: 'line',
+        data: {
+          labels: eq.map((_, i) => i === 0 ? 'Start' : 'T' + i),
+          datasets: [{
+            label: `Cumulative R (${activeTm.target_r}R Replay)`,
+            data: eq,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.14)',
+            fill: true, tension: 0.25, pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
           }
-        });
-      } else {
-        document.getElementById("tmBadge").textContent = "Low session pool";
-      }
-
-      const newsHtml = d.news.length
-        ? d.news.map(n => `<div class="truncate">• <a href="${n.link}" target="_blank" class="text-sky-300 hover:underline">${n.title}</a></div>`).join("")
-        : "No recent Yahoo headlines returned.";
-
-      const cards = [
-        ["01. trader-scanner", d.scanner.setups.length ? d.scanner.setups.join(", ") : "NO HIT", `RSI: ${d.scanner.rsi ?? "—"} • MA20: ${fmt(d.scanner.ma20, c)} • Hi20: ${fmt(d.scanner.high20, c)}`],
-        ["02. trader-news", `${d.news.length} NEWS`, newsHtml],
-        ["03. trader-analyst", d.is_indian ? "MANUAL" : "SEC", d.is_indian ? "Check NSE corporate announcements / quarterly results before trading." : "Check SEC EDGAR 10-Q/10-K/8-K filings before trading."],
-        ["04. trader-pelosi", d.is_indian ? "US-ONLY" : "ACTIVE", d.is_indian ? "Congress PTR disclosures apply to US stocks only." : "US Congress STOCK Act PTR disclosure check active via Gemini skill."],
-        ["05. trader-entry", d.entry.orb_triggered ? "ORB HIT" : "WAITING", `15m OR: ${fmt(d.entry.or_low, c)} – ${fmt(d.entry.or_high, c)} • Entry: ${fmt(d.entry.price, c)} (${d.entry.time})`],
-        ["06. trader-exit", "PLANNED", `Stop (${d.exit.stop_rule}): ${fmt(d.exit.stop, c)} • Target ${d.exit.target_r}R: ${fmt(d.exit.target, c)} • Flat by ${d.exit.flat_by}`],
-        ["07. trader-timemachine", tm ? tm.verdict : "LOW DATA", tm ? `10k replays (seed ${tm.seed}, ${tm.pool_sessions} sessions${tm.low_sample_warning ? " ⚠ <20" : ""}): T=${tm.p_target}% S=${tm.p_stop}% N=${tm.p_neither}% G=${tm.p_green}% • avgR=${tm.avg_R >= 0 ? "+" : ""}${tm.avg_R}. Hist: ${tm.hist_triggered} trades (${tm.hist_target}T/${tm.hist_stop}S/${tm.hist_close}N).` : "Not enough full 5-minute sessions for replay pool."],
-        ["08. trader-budget", `${d.budget.shares} SH`, `Order Value: ${fmt(d.budget.order_val, c)} • Max Loss @ Stop: ${fmt(d.budget.total_risk, c)} • Limit by: ${d.budget.limit_by}`],
-        ["09. trader-risk", d.risk.verdict, d.risk.checks.map(x => `${x.ok ? "✅" : "❌"} ${x.label}`).join("<br/>")],
-        ["10. trader-broker", "PAPER ONLY", `<pre class="text-[10px] text-emerald-200 overflow-x-auto">${JSON.stringify(d.broker_ticket, null, 2)}</pre>`],
-        ["11. trader-alerts", "3 ALERTS", d.alerts.map(a => `• ${a.ticker} [${a.kind.toUpperCase()}] @ ${a.level}`).join("<br/>")],
-        ["12. day-trader-agent", "COMPLETE", `All 12 skills ran live on ${d.symbol}. Always confirm a fresh opening range on market open. Educational only.`]
-      ];
-      document.getElementById("skillsGrid").innerHTML = cards.map(([t, b, body]) => `
-        <div class="card p-3.5 space-y-1.5">
-          <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-white">${t}</span><span class="pill bg-slate-800 text-emerald-300 border border-slate-700">${b}</span></div>
-          <div class="text-xs text-slate-300 leading-relaxed">${body}</div>
-        </div>
-      `).join("");
+        }
+      });
     }
 
-    document.getElementById("analyzeForm").addEventListener("submit", e => { e.preventDefault(); runAnalyze(); });
-    document.querySelectorAll(".q-btn").forEach(b => b.addEventListener("click", () => runAnalyze(b.dataset.s)));
-
-    document.getElementById("scanNiftyBtn").addEventListener("click", async () => {
-      const btn = document.getElementById("scanNiftyBtn");
-      btn.disabled = true;
-      btn.textContent = "Scanning 49 NSE stocks...";
+    // Sector Scanner
+    async function scanSector() {
+      const sector = document.getElementById('sectorSelect').value;
+      const btn = document.getElementById('scanBtn');
+      const meta = document.getElementById('scanMeta');
+      const box = document.getElementById('sectorResults');
+      btn.disabled = true; btn.textContent = 'Scanning...';
+      meta.textContent = `Scanning ${sector.toUpperCase()} live...`;
       try {
-        const res = await fetch("/api/scan-nifty");
-        const data = await res.json();
-        document.getElementById("niftyPanel").classList.remove("hidden");
-        document.getElementById("niftyMeta").textContent = `Scanned ${data.scanned}/${data.total} (as of ${data.as_of}) • ${data.hits.length} setups`;
-        document.getElementById("niftyGrid").innerHTML = data.hits.length
-          ? data.hits.map(h => `
-              <button class="text-left p-2.5 rounded-lg bg-[#0b1120] border border-slate-700 hover:border-emerald-500 transition nifty-hit" data-s="${h.symbol}">
-                <div class="flex justify-between font-bold text-white"><span>${h.symbol}</span><span>₹${h.price}</span></div>
-                <div class="text-[11px] text-slate-400">RSI ${h.rsi ?? "—"} • ${h.setups.join(", ")}</div>
-              </button>`).join("")
-          : `<div class="text-slate-400 col-span-full">No Nifty 50 stocks matched today's daily rules.</div>`;
-        document.querySelectorAll(".nifty-hit").forEach(el => el.addEventListener("click", () => runAnalyze(el.dataset.s)));
+        const r = await fetch('/api/scan-sector?sector=' + encodeURIComponent(sector));
+        const d = await r.json();
+        meta.textContent = `Scanned ${d.scanned}/${d.total} stocks • ${d.hits.length} setups • As of ${d.as_of}`;
+        if (!d.hits.length) {
+          box.innerHTML = `<div class="glass rounded-xl p-4 text-xs text-slate-400 col-span-full">No active setups or volume surges in ${sector.toUpperCase()} on ${d.as_of}.</div>`;
+          return;
+        }
+        box.innerHTML = d.hits.map(h => `
+          <button onclick="quickAnalyze('${h.symbol}'); switchTab('chart');" class="glass rounded-xl p-3 text-left hover:border-blue-500/60 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-white">${h.symbol.replace('.NS','')}</span>
+              ${h.vol_surge ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">VOL ${h.vol_ratio}x</span>` : `<span class="text-[10px] text-slate-400">Vol ${h.vol_ratio}x</span>`}
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-base font-bold text-white">₹${h.price.toFixed(2)}</span>
+              <span class="text-xs font-semibold ${h.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${h.change_pct >= 0 ? '+' : ''}${h.change_pct}%</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">RSI: <b class="text-slate-200">${h.rsi ?? '--'}</b> • MA20: ₹${h.ma20 ?? '--'}</div>
+            <div class="flex flex-wrap gap-1 mt-1.5">
+              ${(h.setups || []).map(s => `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px]">${s}</span>`).join('')}
+            </div>
+          </button>
+        `).join('');
       } catch (e) {
-        showStatus("Nifty scan failed: " + e.message, "err");
+        meta.textContent = 'Scan error: ' + e.message;
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Live Scan Nifty 50 (49 Stocks)";
+        btn.disabled = false; btn.textContent = 'Scan Live';
       }
-    });
-
-    // PWA Service Worker & Install Prompt
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
-    let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
+
+    // Watchlist
+    function renderWatchlist() {
+      const list = getLS(LS_WATCH, DEFAULT_WATCH);
+      const box = document.getElementById('watchlistItems');
+      if (!list.length) { box.innerHTML = '<div class="text-slate-500">Watchlist empty. Click "+ Watch" to add a stock.</div>'; return; }
+      box.innerHTML = list.map(sym => `
+        <div class="flex items-center justify-between bg-slate-950/70 border border-borderc/60 rounded-lg px-2.5 py-1.5">
+          <button onclick="quickAnalyze('${sym}'); switchTab('chart');" class="font-bold text-white hover:text-sky-300 text-left flex-1">${sym}</button>
+          <button onclick="removeWatch('${sym}')" class="text-rose-400 hover:text-rose-300 px-2 text-xs">Remove</button>
+        </div>
+      `).join('');
+    }
+    function addToWatchlist() {
+      const sym = (symInput.value || '').trim().toUpperCase();
+      if (!sym) return;
+      const list = getLS(LS_WATCH, DEFAULT_WATCH);
+      if (!list.includes(sym)) { list.unshift(sym); setLS(LS_WATCH, list); }
+      renderWatchlist();
+    }
+    function removeWatch(sym) {
+      setLS(LS_WATCH, getLS(LS_WATCH, DEFAULT_WATCH).filter(x => x !== sym));
+      renderWatchlist();
+    }
+
+    // Alerts
+    function renderAlerts() {
+      const alerts = getLS(LS_ALERTS, []);
+      const box = document.getElementById('alertsList');
+      if (!alerts.length) { box.innerHTML = '<div class="text-slate-500">No active alerts. Click "+ Add 3 Plan Alerts" after analyzing.</div>'; return; }
+      box.innerHTML = alerts.map((a, idx) => `
+        <div class="flex items-center justify-between bg-slate-950/70 border border-borderc/60 rounded-lg px-2.5 py-1.5">
+          <div>
+            <span class="font-bold text-white">${a.symbol}</span>
+            <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] ${a.kind === 'stop' ? 'bg-rose-500/20 text-rose-300' : a.kind === 'target' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${a.kind.toUpperCase()}</span>
+            <span class="ml-1.5 text-slate-300">${a.level}</span>
+            ${a.hit ? '<span class="ml-1.5 text-[10px] text-emerald-400 font-bold">HIT!</span>' : ''}
+          </div>
+          <button onclick="removeAlert(${idx})" class="text-rose-400 hover:text-rose-300 px-2">✕</button>
+        </div>
+      `).join('');
+    }
+    function addPlanAlerts() {
+      if (!lastData) return alert('Run analysis first!');
+      const alerts = getLS(LS_ALERTS, []);
+      lastData.alerts.forEach(a => {
+        alerts.unshift({ symbol: a.ticker, kind: a.kind, level: a.level, raw: a.kind === 'stop' ? lastData.exit.stop : a.kind === 'target' ? lastData.exit.target : null, side: lastData.side, hit: false });
+      });
+      setLS(LS_ALERTS, alerts.slice(0, 30));
+      renderAlerts();
+    }
+    function removeAlert(idx) {
+      const alerts = getLS(LS_ALERTS, []);
+      alerts.splice(idx, 1);
+      setLS(LS_ALERTS, alerts);
+      renderAlerts();
+    }
+    function checkAlerts(d) {
+      const alerts = getLS(LS_ALERTS, []);
+      let changed = false;
+      alerts.forEach(a => {
+        if (a.hit || a.symbol !== d.symbol || !a.raw) return;
+        const isBuy = a.side === 'buy';
+        if (a.kind === 'stop' && ((isBuy && d.last_price <= a.raw) || (!isBuy && d.last_price >= a.raw))) {
+          a.hit = true; changed = true; notifyUser(`STOP ALERT: ${d.symbol}`, `Price hit ${d.currency}${d.last_price}`);
+        }
+        if (a.kind === 'target' && ((isBuy && d.last_price >= a.raw) || (!isBuy && d.last_price <= a.raw))) {
+          a.hit = true; changed = true; notifyUser(`TARGET ALERT: ${d.symbol}`, `Price hit ${d.currency}${d.last_price}`);
+        }
+      });
+      if (changed) { setLS(LS_ALERTS, alerts); renderAlerts(); }
+    }
+
+    // Paper Trade Journal
+    function renderJournal() {
+      const j = getLS(LS_JOURNAL, []);
+      const today = new Date().toISOString().slice(0, 10);
+      const closed = j.filter(x => x.status !== 'OPEN');
+      const wins = closed.filter(x => x.status === 'WIN').length;
+      const totalR = closed.reduce((s, x) => s + Number(x.r_result || 0), 0);
+      const avgR = closed.length ? totalR / closed.length : 0;
+      const dailyRisk = j.filter(x => x.date === today).reduce((s, x) => s + Number(x.total_risk || 0), 0);
+
+      document.getElementById('jTotal').textContent = j.length;
+      document.getElementById('jWinRate').textContent = closed.length ? Math.round(wins / closed.length * 100) + '%' : '0%';
+      document.getElementById('jTotalR').textContent = `${totalR.toFixed(2)}R / ${avgR.toFixed(2)}R`;
+      document.getElementById('jDailyRisk').textContent = dailyRisk.toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+      const body = document.getElementById('journalBody');
+      if (!j.length) {
+        body.innerHTML = '<tr><td colspan="8" class="py-4 text-slate-500">No paper trades logged yet. Use "+ Log Paper Trade" in Chart & Plan tab.</td></tr>';
+        return;
+      }
+      body.innerHTML = j.map((t, i) => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="py-2 pr-2 text-slate-400">${t.date}</td>
+          <td class="py-2 pr-2 font-bold text-white">${t.symbol}</td>
+          <td class="py-2 pr-2 font-bold ${t.side === 'buy' ? 'text-emerald-400' : 'text-rose-400'}">${t.side.toUpperCase()}</td>
+          <td class="py-2 pr-2">${t.qty}</td>
+          <td class="py-2 pr-2 text-slate-300">${t.entry} / ${t.stop} / ${t.target}</td>
+          <td class="py-2 pr-2">${t.curr}${t.total_risk}</td>
+          <td class="py-2 pr-2 font-bold ${t.status === 'WIN' ? 'text-emerald-400' : t.status === 'LOSS' ? 'text-rose-400' : t.status === 'BE' ? 'text-amber-300' : 'text-sky-300'}">${t.status} (${t.r_result}R)</td>
+          <td class="py-2 space-x-1 whitespace-nowrap">
+            <button onclick="markTrade(${i},'WIN')" class="px-1.5 py-0.5 rounded bg-emerald-600/30 text-emerald-300 hover:bg-emerald-600/50">W</button>
+            <button onclick="markTrade(${i},'LOSS')" class="px-1.5 py-0.5 rounded bg-rose-600/30 text-rose-300 hover:bg-rose-600/50">L</button>
+            <button onclick="markTrade(${i},'BE')" class="px-1.5 py-0.5 rounded bg-amber-600/30 text-amber-300 hover:bg-amber-600/50">BE</button>
+            <button onclick="delTrade(${i})" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-rose-300">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    function logPaperTrade() {
+      if (!lastData) return alert('Run analysis first!');
+      if (lastData.budget.shares < 1) return alert('Position size is 0 shares. Adjust max loss or capital.');
+      const j = getLS(LS_JOURNAL, []);
+      j.unshift({
+        date: new Date().toISOString().slice(0, 10),
+        symbol: lastData.symbol,
+        side: lastData.side,
+        qty: lastData.budget.shares,
+        entry: lastData.entry.price,
+        stop: lastData.exit.stop,
+        target: lastData.exit.target,
+        target_r: lastData.exit.target_r,
+        total_risk: lastData.budget.total_risk,
+        curr: lastData.currency,
+        status: 'OPEN',
+        r_result: 0
+      });
+      setLS(LS_JOURNAL, j);
+      renderJournal();
+      switchTab('journal');
+    }
+    function markTrade(i, st) {
+      const j = getLS(LS_JOURNAL, []);
+      if (!j[i]) return;
+      j[i].status = st;
+      j[i].r_result = st === 'WIN' ? Number(j[i].target_r) : st === 'LOSS' ? -1 : 0;
+      setLS(LS_JOURNAL, j);
+      renderJournal();
+    }
+    function delTrade(i) {
+      const j = getLS(LS_JOURNAL, []);
+      j.splice(i, 1);
+      setLS(LS_JOURNAL, j);
+      renderJournal();
+    }
+    function clearJournal() {
+      if (confirm('Clear all logged paper trades?')) { setLS(LS_JOURNAL, []); renderJournal(); }
+    }
+    function exportJournalCSV() {
+      const j = getLS(LS_JOURNAL, []);
+      if (!j.length) return alert('Journal is empty.');
+      const header = ['date','symbol','side','qty','entry','stop','target','target_r','total_risk','status','r_result'];
+      const rows = j.map(t => header.map(k => `"${String(t[k] ?? '').replace(/"/g,'""')}"`).join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'paper_trade_journal.csv';
+      a.click();
+    }
+
+    // One-Tap Share Copy
+    function copyShareSummary() {
+      if (!lastData) return alert('Run analysis first!');
+      const d = lastData, c = d.currency;
+      const tm = d.timemachine;
+      const txt = [
+        `📊 Day Trader Live v3 PRO — ${d.symbol} (${d.side.toUpperCase()})`,
+        `Price: ${c}${d.last_price} (${d.change_pct >= 0 ? '+' : ''}${d.change_pct}%) | Session: ${d.data_date}`,
+        `Confluence: ${d.confluence.score}/100 (${d.confluence.label}) | Vol: ${d.scanner.vol_ratio}x${d.scanner.vol_surge ? ' [VOL SURGE]' : ''}`,
+        `Entry: ${c}${d.entry.price} | Stop: ${c}${d.exit.stop} (${d.exit.stop_rule}) | Target: ${c}${d.exit.target} (${d.exit.target_r}R)`,
+        `Size: ${d.budget.shares} sh | Risk: ${c}${d.budget.total_risk} | Verdict: ${d.risk.verdict}`,
+        tm ? `Time Machine (${tm.target_r}R): Target ${tm.p_target}% | Stop ${tm.p_stop}% | Avg R: ${tm.avg_R}R (${tm.verdict})` : '',
+        `Flat-by: ${d.exit.flat_by} | Paper-trading simulation only.`
+      ].filter(Boolean).join('\n');
+      navigator.clipboard.writeText(txt).then(() => alert('Summary copied! Paste in WhatsApp/Telegram.')).catch(() => prompt('Copy summary:', txt));
+    }
+
+    // 12 Skills Grid
+    function renderSkills(d) {
+      const skills = [
+        ['day-trader-agent', 'Unified Orchestrator', d ? `${d.symbol} • ${d.side.toUpperCase()} • ${d.risk.verdict}` : 'Ready'],
+        ['trader-scanner', 'Sector + Setup Scanner', d ? `RSI ${d.scanner.rsi ?? '--'} • Vol ${d.scanner.vol_ratio}x` : '8 NSE sectors'],
+        ['trader-news', 'Headlines Monitor', d ? `${d.news.length} headlines loaded` : 'Live RSS'],
+        ['trader-entry', '15m ORB Entry Timer', d ? (d.entry.orb_triggered ? `Triggered @ ${d.currency}${d.entry.price}` : `Waiting (OR ${d.entry.or_low}-${d.entry.or_high})`) : 'Long & Short'],
+        ['trader-exit', 'Stop & Pivot Planner', d ? `SL ${d.currency}${d.exit.stop} • ATR ${d.exit.atr}` : 'OR / ATR / 1%'],
+        ['trader-timemachine', '10k Replay Odds', d && d.timemachine ? `${d.timemachine.p_target}% Tgt • ${d.timemachine.avg_R}R` : '1R vs 2R vs 3R'],
+        ['trader-budget', 'Position Sizer', d ? `${d.budget.shares} sh (${d.budget.limit_by})` : 'Whole shares'],
+        ['trader-risk', 'Risk Guardrails', d ? `${d.risk.verdict} (${d.risk.checks.filter(x=>x.ok).length}/${d.risk.checks.length})` : 'Auto PASS/BLOCK'],
+        ['trader-broker', 'Paper Bracket Ticket', d ? `PAPER ${d.side.toUpperCase()} ${d.budget.shares} sh` : 'Never auto-sends'],
+        ['trader-alerts', 'Price & Time Alerts', `${getLS(LS_ALERTS, []).length} active alerts`],
+        ['trader-analyst', 'Earnings / Fundamentals', 'Available in agent skill'],
+        ['trader-pelosi', 'US Congress PTR Tracker', 'Available in agent skill'],
+      ];
+      document.getElementById('skillsGrid').innerHTML = skills.map(([id, role, status]) => `
+        <div class="glass rounded-xl p-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-white">${id}</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${role}</div>
+          <div class="text-xs text-sky-300 font-medium mt-1.5">${status}</div>
+        </div>
+      `).join('');
+    }
+
+    // PWA Install
+    window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById("installAppBtn").classList.remove("hidden");
+      document.getElementById('installBtn').classList.remove('hidden');
     });
-    document.getElementById("installAppBtn").addEventListener("click", async () => {
+    document.getElementById('installBtn').addEventListener('click', async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
-      document.getElementById("installAppBtn").classList.add("hidden");
+      document.getElementById('installBtn').classList.add('hidden');
     });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
 
-    // Load total NSE count badge & live autocomplete across all 2,663+ NSE stocks
-    fetch("/api/nse-count").then(r => r.json()).then(d => {
-      if (d && d.count) document.getElementById("nseCountBadge").textContent = `All ${d.count.toLocaleString("en-IN")} NSE + US Stocks`;
+    // Init
+    window.addEventListener('resize', () => { if (lastData) drawCandles(lastData); });
+    renderWatchlist();
+    renderAlerts();
+    renderJournal();
+    renderSkills(null);
+    fetch('/api/nse-count').then(r => r.json()).then(d => {
+      if (d.count) document.getElementById('nseBadge').textContent = `${d.count.toLocaleString()}+ NSE + US`;
     }).catch(() => {});
-
-    const symInput = document.getElementById("inSym");
-    const drop = document.getElementById("searchDropdown");
-    let searchTimer = null;
-
-    symInput.addEventListener("input", () => {
-      clearTimeout(searchTimer);
-      const q = symInput.value.trim();
-      if (q.length < 2) {
-        drop.classList.add("hidden");
-        return;
-      }
-      searchTimer = setTimeout(async () => {
-        try {
-          const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-          const data = await res.json();
-          const items = data.results || [];
-          if (!items.length) {
-            drop.innerHTML = `<div class="px-3 py-2 text-xs text-slate-400">No match for "${q}"</div>`;
-          } else {
-            drop.innerHTML = items.map(it => `
-              <button type="button" class="dd-item w-full text-left px-3 py-2 hover:bg-slate-800 flex items-center justify-between gap-2 text-xs" data-s="${it.symbol}">
-                <div class="truncate"><strong class="text-white">${it.symbol}</strong> <span class="text-slate-400 ml-1">${it.name}</span></div>
-                <span class="pill bg-slate-800 border border-slate-700 text-emerald-300 shrink-0">${it.exchange}</span>
-              </button>`).join("");
-            drop.querySelectorAll(".dd-item").forEach(btn => btn.addEventListener("click", () => {
-              symInput.value = btn.dataset.s;
-              drop.classList.add("hidden");
-              runAnalyze(btn.dataset.s);
-            }));
-          }
-          drop.classList.remove("hidden");
-        } catch (e) {}
-      }, 180);
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!symInput.contains(e.target) && !drop.contains(e.target)) drop.classList.add("hidden");
-    });
-
-    // Initial live load
-    runAnalyze("GRASIM.NS");
+    analyze();
   </script>
 </body>
 </html>
